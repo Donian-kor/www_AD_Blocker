@@ -45,9 +45,12 @@
     // www. 는 떼어낸다. (www.example.com -> example.com, 서브도메인까지 함께 허용)
     if (host.indexOf("www.") === 0) host = host.slice(4);
 
-    // 점이 없는 이름(localhost 등), IP 주소, IPv6 는 사이트 도메인으로 보지 않는다.
-    if (host.indexOf(".") < 0) return "";
-    if (/^[0-9.]+$/.test(host) || host.indexOf(":") >= 0) return "";
+    // 일반 사이트 도메인 외에도 로컬 서버(localhost, IPv4)를 허용한다.
+    // 그 외 점이 없는 이름과 IPv6 는 사이트 도메인으로 보지 않는다.
+    if (host.indexOf(".") < 0 && host !== "localhost") return "";
+    if (host.indexOf(":") >= 0) return "";
+    // 로컬 호스트 이름과 IPv4는 일반 도메인 문법 검사를 적용하지 않는다.
+    if (host === "localhost" || /^[0-9.]+$/.test(host)) return host;
     // 허용 문자 검사 (punycode 는 xn-- 형태로 들어온다)
     if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(host)) {
       return "";

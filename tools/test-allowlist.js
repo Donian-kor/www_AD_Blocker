@@ -32,8 +32,10 @@ check("한글 도메인 접미사 유지",
 
 check("빈 문자열은 거부", allow.normalizeSite(""), "");
 check("공백만은 거부", allow.normalizeSite("   "), "");
-check("점 없는 이름은 거부", allow.normalizeSite("localhost"), "");
-check("IP 주소는 거부", allow.normalizeSite("192.168.0.1"), "");
+check("localhost도 로컬 서버 주소로 허용", allow.normalizeSite("http://localhost:3000"), "localhost");
+check("IPv4 로컬 서버 주소를 허용", allow.normalizeSite("http://127.0.0.1:5173"), "127.0.0.1");
+check("사설 IPv4 로컬 서버 주소를 허용", allow.normalizeSite("http://192.168.0.1:8000"), "192.168.0.1");
+check("점 없는 다른 이름은 거부", allow.normalizeSite("not-a-url"), "");
 check("hosts 형식은 거부", allow.normalizeSite("0.0.0.0 ads.example.com"), "");
 check("URL 이 아니면 거부", allow.normalizeSite("not a url"), "");
 check("숫자·문자 아닌 문자열 거부", allow.normalizeSite("!!!"), "");
@@ -45,7 +47,7 @@ check("중복 제거 + 정렬",
 check("www. 중복도 하나로",
   allow.normalizeList(["www.a.com", "a.com"]), ["a.com"]);
 check("잘못된 값은 목록에서 제외",
-  allow.normalizeList(["a.com", "", "localhost", null, "1.2.3.4"]), ["a.com"]);
+  allow.normalizeList(["a.com", "", "not a url", null]), ["a.com"]);
 check("배열이 아니면 빈 목록", allow.normalizeList("a.com"), []);
 
 const many = [];
